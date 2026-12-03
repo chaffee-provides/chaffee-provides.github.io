@@ -190,7 +190,8 @@
     var r = M.bySlug[slug];
     if(!r){ main.innerHTML = '<p style="padding:40px 0">We couldn\'t find that listing. <a href="'+CP.url("directory.html")+'">Browse the directory →</a></p>'; return; }
     var raw = r.raw, st = CP.typeStyle(r.cat);
-    if(!staticSlug){ location.replace(CP.recUrl(r)); return; }
+    // Forward the old address to the listing's own page. Not when a stale cached app.js still points back here: that would reload forever.
+    if(!staticSlug){ var own = new URL(CP.recUrl(r), location.href).href; if(own !== location.href){ location.replace(own); return; } }
 
     var tag = '<span class="tag" style="color:'+st.color+'">'+esc(CP.catLabel(r.cat))+'</span>';
     var prodChips = r.productGroups.map(function(g, i){
