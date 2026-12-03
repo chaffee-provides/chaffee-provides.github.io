@@ -269,7 +269,26 @@
     get: function(){ try{ return JSON.parse(sessionStorage.getItem("cp-browse") || "null"); }catch(e){ return null; } }
   };
 
-  window.CP = { ON_FARM_TITLE:ON_FARM_TITLE, visitWord:visitWord, browse:browse, placeLabel:placeLabel, esc:esc, url:url, load:load, loadModel:loadModel, CONFIG:CONFIG, GROUPS:GROUPS, catLabel:catLabel, ROLE_LABEL:ROLE_LABEL, MONTHS:MONTHS,
+  // ---- errors visitors hit ----------------------------------------------------------------------
+  // Sent to Google Analytics as an "exception" event (description, page), so an alert there can email us.
+  // Only the error message and the page address are sent: nothing the visitor typed.
+  function report(what, err, fatal){
+    try{
+      var msg = (err && (err.message || err.reason)) || String(err || "");
+      if(window.gtag) window.gtag("event", "exception", { description:(what + ": " + msg).slice(0, 150), fatal:!!fatal, page_location:location.href.split("#")[0] });
+    }catch(e){}
+  }
+  var reported = 0;
+  window.addEventListener("error", function(e){
+    if(++reported > 5) return;   // one broken page should not send a flood
+    var t = e.target, src = t && t !== window && (t.src || t.href);
+    if(src){ if(!/googletagmanager|google-analytics|tile\.openstreetmap|arcgisonline/.test(src)) report("did not load", src); return; }   // a script, style or image
+    if(e.filename && e.filename.indexOf(location.origin) !== 0 && !/cdnjs/.test(e.filename)) return;   // someone else's script (an extension)
+    report("script error", (e.message || "") + " (" + String(e.filename || "").split("/").pop() + ":" + e.lineno + ")");
+  }, true);
+  window.addEventListener("unhandledrejection", function(e){ if(++reported <= 5) report("unhandled", e.reason); });
+
+  window.CP = { report:report, ON_FARM_TITLE:ON_FARM_TITLE, visitWord:visitWord, browse:browse, placeLabel:placeLabel, esc:esc, url:url, load:load, loadModel:loadModel, CONFIG:CONFIG, GROUPS:GROUPS, catLabel:catLabel, ROLE_LABEL:ROLE_LABEL, MONTHS:MONTHS,
     fanOut:fanOut, thisMonth:thisMonth, typeStyle:typeStyle, pinIcon:pinIcon, basemap:basemap, countyOutline:countyOutline,
     fmtDate:fmtDate, directions:directions, recUrl:recUrl, safeLink:safeLink, photoHtml:photoHtml, mailto:mailto, suggestUrl:suggestUrl };
 

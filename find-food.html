@@ -258,6 +258,7 @@ if (new URLSearchParams(location.search).get("embed") === "1") document.document
     addLegend();
     readUrl(); sync(); apply();
   }).catch(function(e){
+    CP.report("listings did not load", e, true);
     els.list.innerHTML = '<p style="padding:16px">Could not load the listings ('+esc(e.message)+').</p>';
   });
 })();

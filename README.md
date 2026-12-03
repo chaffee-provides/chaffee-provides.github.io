@@ -99,6 +99,21 @@ DNS for chaffeeprovides.org. Cost: the domain only. GitHub Pages is free for pub
   exists gets `404.html`.
 - Do not put `noindex` back on the live pages: it removes the site from Google.
 
+## Checks and alerts
+
+- **Before anything merges** (`.github/workflows/opt-outs.yml`, "Checks"): the opt-out check and its tests; the
+  built files (`python scripts/build_seo.py`) are up to date; and every page in the sitemap loads and draws in a
+  headless browser with no errors (`scripts/check_site.py` against a local copy).
+- **Every hour and after every deploy** (`.github/workflows/site-check.yml`): `scripts/check_site.py --live --browser`
+  checks chaffeeprovides.org itself: every page and old address, the data and its format, photos, https, www, the
+  certificate, and that every page draws. On failure it opens one issue labelled `site-check` that mentions the
+  accounts in `ALERT_TO`, so GitHub emails them; it closes the issue when the site passes again.
+- **Errors visitors hit** are sent to Google Analytics as `exception` events (the listings not loading, script
+  errors, the site's own files not loading), and every "page not found" as a `page_not_found` event. An alert set
+  up in Google Analytics turns these into email.
+- Run the check yourself: `pip install playwright && python -m playwright install chromium`, then
+  `python scripts/check_site.py --live --browser`.
+
 ## Before launch
 
 - Copy photos into the repo (they are hotlinked from chaffeeprovides.org).
