@@ -1,4 +1,4 @@
-name: Opt-outs
+name: Checks
 
 # A business that opted out (scripts/opt_outs.json) must not appear anywhere the site publishes.
 on:
@@ -16,3 +16,28 @@ jobs:
           python-version: "3.12"
       - run: python scripts/opt_outs.py check
       - run: python -m unittest scripts/test_opt_outs.py
+
+  # The pages, sitemap and redirects are built from the data and the templates: they must be up to date,
+  # and every page must load and draw without errors before anything reaches the live site.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Built files are up to date
+        run: |
+          python scripts/build_seo.py
+          git status --porcelain
+          test -z "$(git status --porcelain)" || { echo "::error::Run python scripts/build_seo.py and commit the result"; exit 1; }
+      - name: Install a headless browser
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Every page loads and draws
+        run: |
+          python -m http.server 8000 >/dev/null 2>&1 &
+          sleep 2
+          python scripts/check_site.py --base http://localhost:8000/ --browser

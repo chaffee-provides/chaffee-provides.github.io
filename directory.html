@@ -131,7 +131,7 @@
     Object.keys(M.vocab.product_groups).forEach(function(k){ if(usedP[k]) names[M.vocab.product_groups[k]] = 1; });
     els.suggest.innerHTML = Object.keys(names).sort().map(function(n){ return '<option value="'+esc(n)+'">'; }).join("");
     readUrl(); sync(); apply();
-  }).catch(function(e){ els.cards.innerHTML = '<p>Could not load the listings ('+esc(e.message)+').</p>'; });
+  }).catch(function(e){ CP.report("listings did not load", e, true); els.cards.innerHTML = '<p>Could not load the listings ('+esc(e.message)+').</p>'; });
 })();
 </script>
 </body>

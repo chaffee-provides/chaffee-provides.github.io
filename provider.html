@@ -275,7 +275,7 @@
       });
       if(b.length === 1) m.setView(b[0], 12); else m.fitBounds(b, { padding:[30,30], maxZoom:12 });
     }
-  }).catch(function(e){ main.innerHTML = '<p style="padding:40px 0">Could not load ('+esc(e.message)+').</p>'; });
+  }).catch(function(e){ CP.report("listing did not load", e, true); main.innerHTML = '<p style="padding:40px 0">Could not load ('+esc(e.message)+').</p>'; });
 })();
 </script>
 </body>
